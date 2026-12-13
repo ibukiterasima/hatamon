@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6e9bd">
+<title>はたもん - 進化システム案</title>
+<style>
+:root{--ink:#413650;--cream:#fff3d2;--green:#7fca58;--brown:#9a6744;--gold:#f3c958;--pink:#ef9caa;--blue:#70c8e8}
+*{box-sizing:border-box}body{margin:0;background:#bce8f5;color:var(--ink);font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+header{max-width:520px;margin:auto;padding:14px 14px 4px;display:flex;justify-content:space-between;align-items:center;font-weight:900}
+main{max-width:520px;margin:auto;padding:8px 12px 30px}
+.panel{background:var(--cream);border:4px solid var(--ink);border-radius:10px;box-shadow:0 5px 0 var(--ink);padding:14px;margin:10px 0}
+h1{font-size:21px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+.screen{background:linear-gradient(#79cbee 0 34%,#a5dc67 34%);border:4px solid var(--ink);border-radius:9px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.sun{position:absolute;right:10%;top:10%;width:34px;height:34px;background:#ffdc64;box-shadow:0 -7px #ffdc64,0 7px #ffdc64,7px 0 #ffdc64,-7px 0 #ffdc64}
+.ground{position:absolute;bottom:0;height:34%;width:100%;background-color:#8bcf5b;background-image:radial-gradient(#c5ec7d 2px,transparent 2px);background-size:23px 22px}
+.sprite{position:relative;z-index:2;width:144px;height:144px;image-rendering:pixelated;margin-top:30px}
+.sprite canvas{width:144px;height:144px;image-rendering:pixelated}
+.name{position:relative;z-index:3;margin:8px 0 14px;font-weight:1000;background:var(--cream);border:3px solid var(--ink);padding:5px 12px;border-radius:7px}
+.status{display:flex;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:800}.tag{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:5px 8px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+button{font:inherit;font-weight:900;color:var(--ink);background:#fff5d9;border:3px solid var(--ink);border-radius:8px;padding:10px 6px;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.meter{height:13px;background:#e3d5a8;border:2px solid var(--ink);border-radius:5px;overflow:hidden;margin:5px 0 10px}.meter i{display:block;height:100%;background:#76bd52;width:0}
+.tree{display:grid;grid-template-columns:1fr 1fr;gap:8px}.branch{background:#fff9e9;border:3px solid var(--ink);border-radius:8px;padding:9px;font-size:13px}.branch b{display:block;margin-bottom:4px}
+.small{font-size:12px;line-height:1.6}.muted{opacity:.75}
+#message{font-weight:900;text-align:center;min-height:22px;margin-top:8px}
+@media(max-width:360px){.sprite{transform:scale(.9)}}
+</style>
+</head>
+<body>
+<header><span>はたもん　進化研究所</span><span>🌱 001</span></header>
+<main>
+<section class="panel">
+ <h1>みんな同じ種からスタート！</h1>
+ <p class="small muted">お世話のしかたや庭での過ごし方によって、こどもから先の姿が変わる進化システム案。</p>
+ <div class="screen"><div class="sun"></div><div class="ground"></div><div class="sprite"><canvas id="sprite" width="24" height="24"></canvas></div><div class="name" id="stageName">たね</div></div>
+ <div class="status" style="margin-top:10px"><span class="tag" id="stageTag">成長段階：たね</span><span class="tag" id="dayTag">成長ポイント：0 / 6</span></div>
+ <div class="meter"><i id="growthBar"></i></div>
+ <div class="actions">
+  <button onclick="care('water')">💧 水やり</button>
+  <button onclick="care('play')">⚽ あそぶ</button>
+  <button onclick="care('sun')">☀ 日なた</button>
+ </div>
+ <div id="message">お世話をして、どんな姿に育つか見てみよう！</div>
+</section>
+<section class="panel">
+ <h2>進化の分かれ道</h2>
+ <div class="tree">
+  <div class="branch"><b>🌱 ちび</b>共通の小さな芽。ここまでは全員同じ姿。</div>
+  <div class="branch"><b>🍀 こども</b>お世話の傾向が少しずつ見た目に現れる。</div>
+  <div class="branch"><b>🌳 森タイプ</b>自然の中で過ごすのが好き。葉や枝が大きく育つ。</div>
+  <div class="branch"><b>🌸 花タイプ</b>遊びや交流が大好き。花かざりが咲く。</div>
+  <div class="branch"><b>💧 水タイプ</b>水辺が好き。水色の葉やしずく模様。</div>
+  <div class="branch"><b>☀ 太陽タイプ</b>日なたが好き。明るい色の葉や光の模様。</div>
+ </div>
+ <p class="small muted">※これは進化ルールを試すための独立デモ。実際の成長条件や進化先の数は、ゲーム全体の設計に合わせて調整できるよ。</p>
+</section>
+<section class="panel">
+ <h2>お世話の傾向</h2>
+ <div class="small">水やり <b id="waterN">0</b><div class="meter"><i id="waterBar"></i></div>
+ あそび <b id="playN">0</b><div class="meter"><i id="playBar"></i></div>
+ 日なた <b id="sunN">0</b><div class="meter"><i id="sunBar"></i></div></div>
+ <button style="width:100%;margin-top:8px" onclick="resetDemo()">最初から育て直す</button>
+</section>
+</main>
+<script>
+const canvas=document.getElementById('sprite'),ctx=canvas.getContext('2d');
+const palettes={
+ seed:{'.':'#000000','a':'#b18a52','b':'#f3d58b','c':'#fff0bc'},
+ sprout:{'.':'#000000','a':'#4d9c4c','b':'#79c85a','c':'#f3d58b','d':'#fff0bc'},
+ child:{'.':'#000000','a':'#4d9c4c','b':'#79c85a','c':'#f3d58b','d':'#fff0bc','e':'#ef9caa'},
+ forest:{'.':'#000000','a':'#315d43','b':'#438e50','c':'#75bd50','d':'#a5d967','e':'#9a6744','f':'#f3d58b'},
+ flower:{'.':'#000000','a':'#315d43','b':'#69ad4f','c':'#ef91ad','d':'#ffcf62','e':'#f3d58b','f':'#fff0bc'},
+ water:{'.':'#000000','a':'#346d83','b':'#57b5d1','c':'#8ce0e8','d':'#f3d58b','e':'#fff0bc','f':'#5c9d68'},
+ sun:{'.':'#000000','a':'#b66b35','b':'#e6a843','c':'#ffdb64','d':'#f3d58b','e':'#fff0bc','f':'#6eaa49'}
+};
+const sprites={
+ seed:['........................','........................','........................','........................','.........aaaa...........','........abbbba..........','.......abbbbbba.........','.......abbbbbbba........','......abbbbbbbbba.......','......abbbbbbbbba.......','......abbbbbbbbba.......','.......abbbbbba.........','........abbbba..........','.........aaaa...........','........................','........................','........................','........................','........................','........................','........................','........................','........................','........................'],
+ sprout:['........................','.........bb...bb........','........bbb...bbb.......','.........bb...bb........','..........a...a.........','..........a...a.........','...........a.a..........','.........aaaaaaa........','........abbbbbba........','.......abbbbbbbba.......','.......abbbbbbbba.......','.......abbbbbbbba.......','........abbbbbba........','.........aaaaa..........','..........aaa...........','..........aaa...........','.........aaaaa..........','........................','........................','........................','........................','........................','........................','........................'],
+ child:['........................','.......bb.....bb........','......bbb.....bbb.......','.......bb.....bb........','........a.....a.........','........a.....a.........','.........a...a..........','........aaaaaaa.........','.......abbbbbbba........','......abbbbbbbbba.......','......abbbbbbbbba.......','......abbbbbbbbba.......','.......abbbbbbba........','........aaaaaaa.........','.........aaaaa..........','........aa...aa.........','.......aa.....aa........','........................','........................','........................','........................','........................','........................','........................'],
+ forest:['......bb........bb......','.....bbbb......bbbb.....','......bbb......bbb.....','.......bbb....bbb.......','........bbb..bbb........','.........bbbbbb.........','..........bbbb..........','...........aa...........','.......bbbbbbbbbb.......','......bbbbbbbbbbbb......','.....bbbeeeebbbb.bb.....','.....bbbeeeebbbb.bb.....','......bbbbbbbbbb........','.......bbbbbbbb.........','........bbbbbb..........','.........bbbb...........','........aaa.aaa..........','.......aaa...aaa.........','......aaa.....aaa........','........................','........................','........................','........................','........................'],
+ flower:['......cccc......cccc....','.....cccccc....cccccc...','......ccccc....ccccc....','.......ccccc..ccccc.....','........cccccccccc......','.........cccccccc.......','..........ccddcc........','...........ddddd.........','.......bbbbbbbbbb.......','......bbbbbbbbbbbb......','.....bbbeeeebbbb.bb.....','.....bbbeeeebbbb.bb.....','......bbbbbbbbbb........','.......bbbbbbbb.........','........bbbbbb..........','.........bbbb...........','........aaa.aaa..........','.......aaa...aaa.........','......aaa.....aaa........','........................','........................','........................','........................','........................'],
+ water:['.........ccc.............','........ccccc............','.........ccc.............','..........c..............','......bb..c..bb..........','.....bbbb.c.bbbb.........','......bbb...bbb..........','.......bbbbbbb...........','........bbbb.............','.......bbbbbbbbbb........','......bbbbbbbbbbbb.......','.....bbbeeeebbbb.bb......','.....bbbeeeebbbb.bb......','......bbbbbbbbbb.........','.......bbbbbbbb..........','........bbbbbb...........','.........bbbb............','........aaa.aaa..........','.......aaa...aaa.........','........................','........................','........................','........................','........................'],
+ sun:['.........cc..............','........cccc.............','.......cccccc............','........cccc.............','..........b..............','......bb..b..bb..........','.....bbbb.b.bbbb.........','......bbb...bbb..........','.......bbbbbbb...........','........bbbb.............','.......bbbbbbbbbb........','......bbbbbbbbbbbb.......','.....bbbeeeebbbb.bb......','.....bbbeeeebbbb.bb......','......bbbbbbbbbb.........','.......bbbbbbbb..........','........bbbbbb...........','.........bbbb............','........aaa.aaa..........','.......aaa...aaa.........','......aaa.....aaa........','........................','........................','........................']
+};
+let stats={water:0,play:0,sun:0},points=0,stage=0,adult='';
+function draw(type){ctx.clearRect(0,0,24,24);const rows=sprites[type],pal=palettes[type];for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++){const ch=rows[y][x];if(ch!=='.'){ctx.fillStyle=pal[ch]||'#fff';ctx.fillRect(x,y,1,1)}}}
+function update(){let type=stage===0?'seed':stage===1?'sprout':stage===2?'child':adult;draw(type);
+const names=['たね','ちび','こども',adult==='forest'?'森のはたもん':adult==='flower'?'花のはたもん':adult==='water'?'水のはたもん':'太陽のはたもん'];
+document.getElementById('stageName').textContent=names[stage];document.getElementById('stageTag').textContent='成長段階：'+names[stage];document.getElementById('dayTag').textContent='成長ポイント：'+points+' / '+(stage===0?3:stage===1?6:stage===2?10:10);
+document.getElementById('growthBar').style.width=Math.min(100,points/(stage===0?3:stage===1?6:10)*100)+'%';
+for(const k of ['water','play','sun']){document.getElementById(k+'N').textContent=stats[k];document.getElementById(k+'Bar').style.width=Math.min(100,stats[k]*12)+'%'}
+}
+function care(k){stats[k]++;points++;let msg={water:'水をあげたよ！',play:'いっしょに遊んだよ！',sun:'日なたでひなたぼっこ！'};document.getElementById('message').textContent=msg[k];if(stage===0&&points>=3)stage=1;else if(stage===1&&points>=6)stage=2;else if(stage===2&&points>=10){stage=3;adult=Object.entries(stats).sort((a,b)=>b[1]-a[1])[0][0];adult={water:'water',play:'flower',sun:'sun'}[adult]||'forest';document.getElementById('message').textContent='進化したよ！ '+(adult==='water'?'水':adult==='flower'?'花':'太陽')+'タイプ！'}update()}
+function resetDemo(){stats={water:0,play:0,sun:0};points=0;stage=0;adult='';document.getElementById('message').textContent='新しいたねから育てよう！';update()}
+update();
+</script>
+</body>
+</html>
