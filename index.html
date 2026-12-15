@@ -191,7 +191,7 @@ function gaugeHtml(h){
 function detailView(h){
   const st=STAGES[stageOf(h)], th=h.last&&h.last.needs_water;
   const pct=h.last&&h.last.moisture_pct!=null?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0;
-  const hearts=Math.round(pct/20);
+  const hearts=Math.ceil(pct/20);
   return `<div class="game-home" style="display:flex;align-items:center;justify-content:center;background-image:linear-gradient(rgba(205,230,163,.55),rgba(205,230,163,.55)),url('庭.png')">
     <div style="position:absolute;inset:0;backdrop-filter:blur(4px);background:rgba(246,248,220,.18)"></div>
     <div style="position:relative;z-index:2;width:78%;text-align:center;background:rgba(255,255,239,.93);border:3px solid #fff;border-radius:12px;padding:18px 14px 28px;box-shadow:0 4px 0 rgba(65,49,29,.15)">
