@@ -83,6 +83,30 @@ h1,h2,h3,.bubble,.sub{font-family:'DotGothic16',monospace}
 .yard{border:3px solid #7d9d4e;border-radius:4px}
 .tile{border:2px solid #513b28;border-radius:3px;box-shadow:2px 2px 0 rgba(40,30,20,.2)}
 
+
+.moisture-row{background:linear-gradient(to right,#75c8eb var(--moisture,0%),#d9e4d2 var(--moisture,0%));border:2px solid #fff;box-shadow:inset 0 0 0 1px rgba(65,83,66,.18);transition:background 1s steps(10);overflow:hidden}
+.pixel-drop{width:17px;height:21px;flex:none;image-rendering:pixelated}
+.pixel-heart{width:23px;height:21px;image-rendering:pixelated;filter:drop-shadow(1px 1px 0 #503525);transition:transform .18s steps(3)}
+.game-yard{position:absolute;inset:0;background:url('庭.png') center/cover no-repeat;overflow:hidden}
+.game-home{height:calc(100svh - 66px);min-height:640px;border-radius:0}
+.game-character{animation:charBob 2.8s steps(4,end) infinite}
+@keyframes charBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.char-bubble{animation:bubblePop .3s steps(4) both}
+@keyframes bubblePop{from{opacity:0;transform:scale(.94) translateY(4px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.inspect{font-size:0;position:relative}
+.inspect:before{content:"";width:15px;height:15px;border:3px solid #211b17;border-radius:50%;position:absolute;left:calc(50% - 10px);top:5px}
+.inspect:after{content:"";position:absolute;width:13px;height:3px;background:#211b17;transform:rotate(48deg);left:calc(50% + 2px);top:22px}
+.detail-screen{height:calc(100svh - 66px);min-height:640px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(rgba(202,229,161,.4),rgba(202,229,161,.4)),url('庭.png') center/cover;position:relative}
+.detail-card{z-index:2;width:80%;max-width:390px;text-align:center;background:rgba(255,255,239,.94);border:3px solid #fff;border-radius:12px;padding:17px 14px 24px;box-shadow:0 4px 0 rgba(65,49,29,.15)}
+.detail-avatar{z-index:3;width:40%;max-width:180px;margin-top:12px;animation:charBob 2.8s steps(4) infinite}
+.care-choice{display:flex;gap:8px;margin:10px 0}
+.care-choice button{flex:1;background:#f5d18a;color:#34251b;border:2px solid #8b6c43;border-radius:4px;box-shadow:0 3px 0 #8b6c43}
+.care-choice button.selected{background:#c9e58e;transform:translateY(2px);box-shadow:0 1px 0 #78914c}
+.give-btn{width:100%;background:#9fc86a;color:#26351e;border:2px solid #648442;border-radius:4px;box-shadow:0 3px 0 #648442}
+.pixel-food{width:24px;height:24px;vertical-align:middle;margin-right:4px}
+.game-actions button{transition:transform .12s steps(2),filter .12s}
+.game-actions button:active{transform:translateY(3px);filter:brightness(.92)}
+
 </style>
 </head>
 <body>
@@ -97,7 +121,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"
 const STAGES = [{n:"たね",min:0},{n:"ちび",min:3},{n:"こども",min:10},{n:"おとな",min:25}];
 const ITEMS = {mushroom:["#ffd0b0","キノコのイス",5,1,1],cardtable:["#ffe6b3","カードゲーム台",5,2,1],acorntable:["#e8c08a","どんぐりテーブルセット",10,2,2],nutbox:["#f2c98a","木の実の収納箱",10,1,1],nutshelf:["#ffd98a","木の実のディスプレイ棚",10,2,1],hammock:["#cfe8a0","はっぱのハンモック",15,2,2],stones:["#e6e0d0","ぴょんぴょん飛び石",15,3,1],bench:["#bfe3a0","葉っぱの屋根付きベンチ",20,2,1],workbench:["#ffcf66","はたもんの作業台",20,2,1],swing:["#ffe08a","木の枝ブランコ",25,2,2],fountain:["#cdeeff","葉っぱの水飲み場",25,1,1]};
 const COLS = 10, ROWS = 8, CODES = {"PT-HQAYE":50};
-const S = {user:null, hs:[], prof:null, view:"home", sel:null, adding:false, mode:"login", email:"", gv:"main", edit:false, menu:null, walk:{}};
+const S = {user:null, hs:[], prof:null, view:"home", sel:null, adding:false, mode:"login", email:"", gv:"main", edit:false, menu:null, walk:{}, feedChoice:"meal"};
 
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500);}
 const ymd = d => new Date(d).toLocaleDateString("sv");
@@ -142,7 +166,7 @@ async function load(){
   if(!p)({data:p}=await SB.from("profiles").insert({}).select().single());
   S.prof=p;S.prof.furniture=norm(p.furniture);
 }
-function norm(f){f=f||{};delete f.r1;delete f.r2;f.bought=(f.bought||[]).filter(id=>ITEMS[id]);f.placed=(f.placed||[]).filter(o=>ITEMS[o.id]);f.codes=f.codes||[];f.bonus=f.bonus||0;return f;}
+function norm(f){f=f||{};delete f.r1;delete f.r2;f.bought=(f.bought||[]).filter(id=>ITEMS[id]);f.placed=(f.placed||[]).filter(o=>ITEMS[o.id]);f.codes=f.codes||[];f.bonus=f.bonus||0;f.care=f.care||{};return f;}
 const F = () => S.prof.furniture;
 const total = () => S.hs.reduce((a,h)=>a+h.pts,0);
 const earned = () => total()+F().bonus;
@@ -188,48 +212,24 @@ function gaugeHtml(h){
   return `<div class="gauge"><i style="width:${Math.round(r*100)}%"></i></div>
   <p class="sub">${b?`${b.n}になるまで、あと ${b.min-h.n} 回の水やり`:"おとなに成長したよ!"}</p>`;
 }
+function careHearts(h){var v=Number(F().care[h.id]);return Number.isFinite(v)?Math.max(0,Math.min(5,v)):3;}
+function heartIcon(on){return '<svg class="pixel-heart" viewBox="0 0 16 14"><path fill="'+(on?'#f21d27':'#d8c9a9')+'" stroke="#49301f" stroke-width="1" shape-rendering="crispEdges" d="M2 1h4v1h4V1h4v1h1v4h-1v2h-1v2h-2v2H8v1H7v-1H5v-2H3V8H2V6H1V2h1z"/><path fill="#fff" d="M3 2h3v1H4v2H3z"/></svg>';}
+function dropIcon(){return '<svg class="pixel-drop" viewBox="0 0 12 16"><path fill="#68bde7" stroke="#356b8b" stroke-width="1" shape-rendering="crispEdges" d="M5 0h2v2h2v2h1v3h1v4H9v2H3v-2H1V7h1V4h2V2h1z"/><path fill="#d9f6ff" d="M4 4h2v2H5v3H3V6h1z"/></svg>';}
+function foodIcon(type){var color=type==='meal'?'#d68b39':'#ef9ab2';return '<svg class="pixel-food" viewBox="0 0 16 16"><path fill="'+color+'" stroke="#59351d" stroke-width="1" shape-rendering="crispEdges" d="M2 5h12v2h1v5H1V7h1z"/><path fill="#fff0bd" d="M4 5h5v2H4z"/></svg>';}
 function detailView(h){
-  const st=STAGES[stageOf(h)], th=h.last&&h.last.needs_water;
-  const pct=h.last&&h.last.moisture_pct!=null?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0;
-  const hearts=Math.ceil(pct/20);
-  return `<div class="game-home" style="display:flex;align-items:center;justify-content:center;background-image:linear-gradient(rgba(205,230,163,.55),rgba(205,230,163,.55)),url('庭.png')">
-    <div style="position:absolute;inset:0;backdrop-filter:blur(4px);background:rgba(246,248,220,.18)"></div>
-    <div style="position:relative;z-index:2;width:78%;text-align:center;background:rgba(255,255,239,.93);border:3px solid #fff;border-radius:12px;padding:18px 14px 28px;box-shadow:0 4px 0 rgba(65,49,29,.15)">
-      <h2 style="margin:0 0 10px">${esc(h.name)}</h2>
-      <div class="moisture-row" style="height:38px;font-size:17px"><span class="drop">💧</span><span>水分 ${h.last&&h.last.moisture_pct!=null?Math.round(pct)+'%':'--'}</span></div>
-      <div class="hearts" style="font-size:32px;margin:12px 0">${Array.from({length:5},(_,n)=>`<span class="${n<hearts?'heart-on':'heart-off'}">♥</span>`).join("")}</div>
-      <div class="row" style="justify-content:center;gap:8px"><button onclick="toast('お世話機能は次の更新でつなぐよ')">ごはん</button><button onclick="toast('あそぶ機能は次の更新でつなぐよ')">あそぶ</button></div>
-    </div>
-    <div style="position:absolute;z-index:3;bottom:8%;width:42%;max-width:190px">${img(h,"chara"+(th?" thirsty":""))}</div>
-    <button class="ghost" style="position:absolute;z-index:4;top:14px;left:14px" onclick="S.sel=null;render()">もどる</button>
-  </div>`;
+ var pct=h.last&&h.last.moisture_pct!=null?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0, hearts=careHearts(h), thirsty=h.last&&h.last.needs_water;
+ return '<div class="detail-screen"><button class="ghost" style="position:absolute;z-index:5;top:14px;left:14px" onclick="S.sel=null;render()">もどる</button><div class="detail-card"><h2>'+esc(h.name)+'</h2><div class="moisture-row" style="--moisture:'+pct+'%;height:36px;font-size:16px;padding:3px 8px">'+dropIcon()+'<span>水分 '+(h.last&&h.last.moisture_pct!=null?Math.round(pct)+'%':'--')+'</span></div><p class="sub">'+(thirsty?'土がかわいているよ。実際の植物に水をあげてね。':'センサーで土の水分を確認中')+'</p><div class="hearts" style="justify-content:center;margin:12px 0">'+Array.from({length:5},function(_,n){return heartIcon(n<hearts);}).join('')+'</div><p>おせわしてハートをふやそう！</p><div class="care-choice"><button class="'+(S.feedChoice==='meal'?'selected':'')+'" onclick="S.feedChoice=\'meal\';render()">'+foodIcon('meal')+'ごはん</button><button class="'+(S.feedChoice==='snack'?'selected':'')+'" onclick="S.feedChoice=\'snack\';render()">'+foodIcon('snack')+'おやつ</button></div><button class="give-btn" onclick="giveFood(\''+h.id+'\')">あげる</button><div class="sub" style="margin-top:10px">'+STAGES[stageOf(h)].n+' / 水やり回数 '+h.n+'回</div></div>'+img(h,'detail-avatar'+(thirsty?' thirsty':''))+'</div>';
 }
+function giveFood(id){var h=S.hs.find(function(x){return String(x.id)===String(id);});if(!h)return;var n=careHearts(h);if(n>=5)return toast('ハートはもういっぱいだよ！');F().care[id]=Math.min(5,n+1);saveF();toast(S.feedChoice==='meal'?'ごはんをあげたよ！':'おやつをあげたよ！');}
 function homeView(){
-  if(S.sel)return detailView(S.sel);
-  const positions=["c0","c1","c2","c3"], bubbles=["b0","b1","b2","b3"];
-  const chars=S.hs.slice(0,4).map((h,i)=>{
-    const pct=h.last&&Number.isFinite(Number(h.last.moisture_pct))?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0;
-    const hearts=Math.max(0,Math.min(5,Math.round(pct/20)));
-    return `<img class="game-character ${positions[i]}" src="${characterSrc(h)}" alt="" onclick="S.sel=S.hs.find(x=>x.id==='${h.id}');S.view='home';render()">
-      <div class="char-bubble ${bubbles[i]}" onclick="S.sel=S.hs.find(x=>x.id==='${h.id}');S.view='home';render()">
-        <div class="bubble-name">${esc(h.name)}</div>
-        <div class="moisture-row"><span class="drop">💧</span><span>水分 ${h.last&&h.last.moisture_pct!=null?Math.round(pct)+'%':'--'}</span></div>
-        <div class="hearts">${Array.from({length:5},(_,n)=>`<span class="${n<hearts?'heart-on':'heart-off'}">♥</span>`).join("")}</div>
-        <div class="inspect">⌕</div>
-      </div>`;
-  }).join("");
-  return `<div class="game-home">
-    <div class="game-top"><div class="game-logo">はたもん</div><button class="gear" onclick="S.view='me';render()" aria-label="設定">⚙</button></div>
-    ${chars}
-    ${!S.hs.length?`<div class="empty-game"><h2>はたもんの庭</h2><p>まだはたもんがいないよ。</p><button onclick="S.view='home';S.adding=true;render()">はたもんを登録</button></div>`:''}
-    ${S.hs.length>4?`<div style="position:absolute;left:8px;top:8%;background:#fff9d9;padding:5px 9px;border:2px solid #8d704b;border-radius:4px;font-size:12px">ほか ${S.hs.length-4}匹</div>`:''}
-    ${S.adding?`<div class="empty-game" style="top:30%"><h3>はたもんを登録</h3><input id="nid" placeholder="はたもんID(8桁の英数字)" maxlength="8"><input id="nname" placeholder="なまえ" maxlength="20"><button onclick="reg()">登録する</button> <button class="ghost" onclick="S.adding=false;render()">とじる</button></div>`:''}
-    <div class="game-actions">
-      <button onclick="S.sel=S.hs[0]||null;S.view='home';render()">おせわ</button>
-      <button onclick="S.view='garden';S.edit=true;S.gv='main';render()">もようがえ</button>
-      <button onclick="S.view='garden';S.gv='shop';render()">ショップ</button>
-    </div>
-  </div>`;
+ if(S.sel)return detailView(S.sel);
+ var pos=['c0','c1','c2','c3'],bub=['b0','b1','b2','b3'];
+ var placed=F().placed.map(function(o,i){var it=ITEMS[o.id],d=dim(o);return '<div class="pf" '+(S.edit?'onpointerdown="dragStart(event,\\'placed\\','+i+')"':'')+' style="left:'+o.x*10+'%;top:'+o.y*12.5+'%;width:'+d[0]*10+'%;height:'+d[1]*12.5+'%;background:'+it[0]+'">'+it[1]+'</div>';}).join('');
+ var chars=S.hs.slice(0,4).map(function(h,i){var pct=h.last&&h.last.moisture_pct!=null?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0, hearts=careHearts(h);
+ return '<img class="game-character '+pos[i]+'" src="'+characterSrc(h)+'" alt="" onclick="S.sel=S.hs.find(x=>String(x.id)===\\''+h.id+'\\');render()"><div class="char-bubble '+bub[i]+'"><div class="bubble-name">'+esc(h.name)+'</div><div class="moisture-row" style="--moisture:'+pct+'%;height:25px">'+dropIcon()+'<span>'+(h.last&&h.last.moisture_pct!=null?Math.round(pct)+'%':'--')+'</span></div><div class="hearts">'+Array.from({length:5},function(_,n){return heartIcon(n<hearts);}).join('')+'</div><button class="inspect" aria-label="詳細を見る" onclick="S.sel=S.hs.find(x=>String(x.id)===\\''+h.id+'\\');render()"></button></div>';
+ }).join('');
+ var tray=S.edit?'<div class="card tray" style="position:absolute;z-index:9;left:5%;right:5%;bottom:92px;max-height:27%;overflow:auto"><h3>もちもの</h3><div class="sub">家具を庭にドラッグして置いてね</div>'+unplaced().map(function(id,j){return '<span class="tile" style="background:'+ITEMS[id][0]+'" onpointerdown="dragStart(event,\\'tray\\','+j+')">'+ITEMS[id][1]+'</span>';}).join('')+'</div>':'';
+ return '<div class="game-home"><div class="game-yard '+(S.edit?'edit':'')+'" id="yard">'+placed+chars+'</div><div class="game-top"><div class="game-logo">はたもん</div><button class="gear" onclick="S.view=\\'me\\';render()" aria-label="設定">⚙</button></div>'+(S.adding?'<div class="empty-game" style="z-index:12;top:28%"><h3>はたもんを登録</h3><input id="nid" placeholder="はたもんID(8桁の英数字)" maxlength="8"><input id="nname" placeholder="なまえ" maxlength="20"><button onclick="reg()">登録する</button><button class="ghost" onclick="S.adding=false;render()">とじる</button></div>':'')+tray+'<div class="game-actions"><button onclick="'+(S.hs.length?'S.sel=S.hs[0];render()':'S.adding=true;render()')+'">おせわ</button><button onclick="S.edit=!S.edit;render()">'+(S.edit?'配置完了':'もようがえ')+'</button><button onclick="S.gv=\\'shop\\';S.view=\\'garden\\';render()">ショップ</button></div>'+(!S.hs.length&&!S.adding?'<div class="empty-game"><p>まだはたもんがいないよ。</p><button onclick="S.adding=true;render()">はたもんを登録</button></div>':'')+'</div>';
 }
 async function reg(){
   const id=$("#nid").value.trim(), name=$("#nname").value.trim()||"はたもん";
@@ -332,8 +332,8 @@ async function del(id){
 // ---------- 全体 ----------
 function render(){
   if(!S.user){$("#app").innerHTML=loginView();return;}
-  const v={home:homeView,garden:gardenView,me:meView}[S.view];
-  const tabs=[["home","ホーム"],["garden","はたもんの庭"],["me","マイページ"]];
+  const v=S.view==="me"?meView:(S.view==="garden"?shopView:homeView);
+  const tabs=[["home","庭"],["me","マイページ"]];
   $("#app").innerHTML=(S.prof?v():`<p class="sub">読み込み中…</p>`)+
     `<nav>${tabs.map(([k,n])=>`<button class="${S.view===k?"on":""}" onclick="S.view='${k}';S.sel=null;render()">${n}</button>`).join("")}</nav>`;
 }
