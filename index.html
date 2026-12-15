@@ -86,7 +86,7 @@ h1,h2,h3,.bubble,.sub{font-family:'DotGothic16',monospace}
 
 .moisture-row{background:linear-gradient(to right,#75c8eb var(--moisture,0%),#d9e4d2 var(--moisture,0%));border:2px solid #fff;box-shadow:inset 0 0 0 1px rgba(65,83,66,.18);transition:background 1s steps(10);overflow:hidden}
 .pixel-drop{width:17px;height:21px;flex:none;image-rendering:pixelated}
-.pixel-heart{width:23px;height:21px;image-rendering:pixelated;filter:drop-shadow(1px 1px 0 #503525);transition:transform .18s steps(3)}
+.pixel-heart{width:23px;height:21px;image-rendering:pixelated;filter:drop-shadow(1px 1px 0 #503525);transition:transform .18s steps(3);animation:heartIdle 2.4s steps(3) infinite}.pixel-heart:nth-child(even){animation-delay:-1.2s}@keyframes heartIdle{50%{transform:translateY(-2px)}}
 .game-yard{position:absolute;inset:0;background:url('庭.png') center/cover no-repeat;overflow:hidden}
 .game-home{height:calc(100svh - 66px);min-height:640px;border-radius:0}
 .game-character{animation:charBob 2.8s steps(4,end) infinite}
