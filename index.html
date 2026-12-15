@@ -205,6 +205,7 @@ function detailView(h){
   </div>`;
 }
 function homeView(){
+  if(S.sel)return detailView(S.sel);
   const positions=["c0","c1","c2","c3"], bubbles=["b0","b1","b2","b3"];
   const chars=S.hs.slice(0,4).map((h,i)=>{
     const pct=h.last&&Number.isFinite(Number(h.last.moisture_pct))?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0;
