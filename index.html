@@ -107,6 +107,35 @@ h1,h2,h3,.bubble,.sub{font-family:'DotGothic16',monospace}
 .game-actions button{transition:transform .12s steps(2),filter .12s}
 .game-actions button:active{transform:translateY(3px);filter:brightness(.92)}
 
+
+/* Responsive free-roaming garden */
+body{max-width:none;width:100%;padding:0 0 66px}
+#app{width:100%;max-width:none}
+.game-home{width:100%;height:calc(100svh - 66px);min-height:520px;max-width:none}
+.game-yard{inset:0;width:100%;height:100%;background-size:cover}
+.character-unit{position:absolute;z-index:3;width:clamp(78px,12vw,132px);transform:translate(-50%,-50%);transition:left 4.8s linear,top 4.8s linear;pointer-events:none}
+.character-unit .game-character{position:relative;display:block;width:100%;max-width:none;height:auto;left:auto;right:auto;top:auto;cursor:pointer;pointer-events:auto;transition:transform .35s steps(4)}
+.character-unit.walking .game-character{animation:walkBob .55s steps(2) infinite}
+@keyframes walkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.character-unit.paused .game-character{animation:none}
+.char-bubble{position:absolute;z-index:8;left:50%;top:0;transform:translate(-50%,-100%);width:clamp(180px,25vw,230px);max-width:calc(100vw - 24px);min-height:0;padding:9px 10px 13px;pointer-events:auto;animation:bubblePop .25s steps(4) both}
+.char-bubble:after{left:calc(50% - 9px);bottom:-10px;width:16px;height:16px;transform:rotate(45deg)}
+.char-bubble.below{top:calc(100% + 10px);transform:translate(-50%,0)}
+.char-bubble.below:after{top:-9px;bottom:auto;transform:rotate(225deg)}
+.char-bubble .inspect{width:100%;margin-top:5px}
+@media(min-width:760px){
+ .game-actions{left:auto;right:22px;bottom:22px;width:min(420px,38vw)}
+ .game-top{left:22px;right:22px}
+ .char-bubble{width:210px}
+ .character-unit{width:clamp(90px,9vw,145px)}
+}
+@media(max-width:520px){
+ .game-actions{left:5%;right:5%;gap:6px}
+ .game-actions button{font-size:15px;min-height:56px}
+ .character-unit{width:clamp(74px,23vw,116px)}
+ .char-bubble{width:min(190px,55vw);font-size:12px}
+}
+
 </style>
 </head>
 <body>
@@ -121,7 +150,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"
 const STAGES = [{n:"たね",min:0},{n:"ちび",min:3},{n:"こども",min:10},{n:"おとな",min:25}];
 const ITEMS = {mushroom:["#ffd0b0","キノコのイス",5,1,1],cardtable:["#ffe6b3","カードゲーム台",5,2,1],acorntable:["#e8c08a","どんぐりテーブルセット",10,2,2],nutbox:["#f2c98a","木の実の収納箱",10,1,1],nutshelf:["#ffd98a","木の実のディスプレイ棚",10,2,1],hammock:["#cfe8a0","はっぱのハンモック",15,2,2],stones:["#e6e0d0","ぴょんぴょん飛び石",15,3,1],bench:["#bfe3a0","葉っぱの屋根付きベンチ",20,2,1],workbench:["#ffcf66","はたもんの作業台",20,2,1],swing:["#ffe08a","木の枝ブランコ",25,2,2],fountain:["#cdeeff","葉っぱの水飲み場",25,1,1]};
 const COLS = 10, ROWS = 8, CODES = {"PT-HQAYE":50};
-const S = {user:null, hs:[], prof:null, view:"home", sel:null, adding:false, mode:"login", email:"", gv:"main", edit:false, menu:null, walk:{}, feedChoice:"meal"};
+const S = {user:null, hs:[], prof:null, view:"home", sel:null, adding:false, mode:"login", email:"", gv:"main", edit:false, menu:null, walk:{}, feedChoice:"meal", activeBubble:null};
 
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500);}
 const ymd = d => new Date(d).toLocaleDateString("sv");
@@ -223,13 +252,25 @@ function detailView(h){
 function giveFood(id){var h=S.hs.find(function(x){return String(x.id)===String(id);});if(!h)return;var n=careHearts(h);if(n>=5)return toast('ハートはもういっぱいだよ！');F().care[id]=Math.min(5,n+1);saveF();toast(S.feedChoice==='meal'?'ごはんをあげたよ！':'おやつをあげたよ！');}
 function homeView(){
  if(S.sel)return detailView(S.sel);
- var pos=['c0','c1','c2','c3'],bub=['b0','b1','b2','b3'];
  var placed=F().placed.map(function(o,i){var it=ITEMS[o.id],d=dim(o);return '<div class="pf" '+(S.edit?'onpointerdown="dragStart(event,\'placed\','+i+')"':'')+' style="left:'+o.x*10+'%;top:'+o.y*12.5+'%;width:'+d[0]*10+'%;height:'+d[1]*12.5+'%;background:'+it[0]+'">'+it[1]+'</div>';}).join('');
- var chars=S.hs.slice(0,4).map(function(h,i){var pct=h.last&&h.last.moisture_pct!=null?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0, hearts=careHearts(h);
- return '<img class="game-character '+pos[i]+'" src="'+characterSrc(h)+'" alt="" onclick="S.sel=S.hs.find(x=>String(x.id)===\''+h.id+'\');render()"><div class="char-bubble '+bub[i]+'"><div class="bubble-name">'+esc(h.name)+'</div><div class="moisture-row" style="--moisture:'+pct+'%;height:25px">'+dropIcon()+'<span>'+(h.last&&h.last.moisture_pct!=null?Math.round(pct)+'%':'--')+'</span></div><div class="hearts">'+Array.from({length:5},function(_,n){return heartIcon(n<hearts);}).join('')+'</div><button class="inspect" aria-label="詳細を見る" onclick="S.sel=S.hs.find(x=>String(x.id)===\''+h.id+'\');render()"></button></div>';
+ var chars=S.hs.slice(0,4).map(function(h,i){
+   var p=S.walk[h.id]||(S.walk[h.id]={x:[18,42,68,82][i]||50,y:[55,34,68,48][i]||50});
+   var pct=h.last&&h.last.moisture_pct!=null?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0,hearts=careHearts(h);
+   var active=String(S.activeBubble)===String(h.id);
+   var below=p.y<37;
+   var bubble=active?'<div class="char-bubble '+(below?'below':'')+'"><div class="bubble-name">'+esc(h.name)+'</div><div class="moisture-row" style="--moisture:'+pct+'%;height:25px">'+dropIcon()+'<span>'+(h.last&&h.last.moisture_pct!=null?Math.round(pct)+'%':'--')+'</span></div><div class="hearts">'+Array.from({length:5},function(_,n){return heartIcon(n<hearts);}).join('')+'</div><button class="inspect" aria-label="詳細を見る" onclick="openCharacterDetail(\''+h.id+'\')"></button></div>':'';
+   return '<div class="character-unit '+(active?'paused':'walking')+'" data-hid="'+esc(h.id)+'" style="left:'+p.x+'%;top:'+p.y+'%"><img class="game-character" src="'+characterSrc(h)+'" alt="'+esc(h.name)+'" onclick="showCharacterBubble(\''+h.id+'\')">'+bubble+'</div>';
  }).join('');
  var tray=S.edit?'<div class="card tray" style="position:absolute;z-index:9;left:5%;right:5%;bottom:92px;max-height:27%;overflow:auto"><h3>もちもの</h3><div class="sub">家具を庭にドラッグして置いてね</div>'+unplaced().map(function(id,j){return '<span class="tile" style="background:'+ITEMS[id][0]+'" onpointerdown="dragStart(event,\'tray\','+j+')">'+ITEMS[id][1]+'</span>';}).join('')+'</div>':'';
- return '<div class="game-home"><div class="game-yard '+(S.edit?'edit':'')+'" id="yard">'+placed+chars+'</div><div class="game-top"><div class="game-logo">はたもん</div><button class="gear" onclick="S.view=\'me\';render()" aria-label="設定">設定</button></div>'+(S.adding?'<div class="empty-game" style="z-index:12;top:28%"><h3>はたもんを登録</h3><input id="nid" placeholder="はたもんID(8桁の英数字)" maxlength="8"><input id="nname" placeholder="なまえ" maxlength="20"><button onclick="reg()">登録する</button><button class="ghost" onclick="S.adding=false;render()">とじる</button></div>':'')+tray+'<div class="game-actions"><button onclick="'+(S.hs.length?'S.sel=S.hs[0];render()':'S.adding=true;render()')+'">おせわ</button><button onclick="S.edit=!S.edit;render()">'+(S.edit?'配置完了':'もようがえ')+'</button><button onclick="S.gv=\'shop\';S.view=\'garden\';render()">ショップ</button></div>'+(!S.hs.length&&!S.adding?'<div class="empty-game"><p>まだはたもんがいないよ。</p><button onclick="S.adding=true;render()">はたもんを登録</button></div>':'')+'</div>';
+ return '<div class="game-home"><div class="game-yard '+(S.edit?'edit':'')+'" id="yard">'+placed+chars+'</div><div class="game-top"><div class="game-logo">はたもん</div><button class="gear" onclick="S.view=\'me\';render()" aria-label="設定">設定</button></div>'+(S.adding?'<div class="empty-game" style="z-index:12;top:28%"><h3>はたもんを登録</h3><input id="nid" placeholder="はたもんID(8桁の英数字)" maxlength="8"><input id="nname" placeholder="なまえ" maxlength="20"><button onclick="reg()">登録する</button><button class="ghost" onclick="S.adding=false;render()">とじる</button></div>':'')+tray+'<div class="game-actions"><button onclick="'+(S.hs.length?'openCharacterDetail(\''+S.hs[0].id+'\')':'S.adding=true;render()')+'">おせわ</button><button onclick="S.edit=!S.edit;render()">'+(S.edit?'配置完了':'もようがえ')+'</button><button onclick="S.gv=\'shop\';S.view=\'garden\';render()">ショップ</button></div>'+(!S.hs.length&&!S.adding?'<div class="empty-game"><p>まだはたもんがいないよ。</p><button onclick="S.adding=true;render()">はたもんを登録</button></div>':'')+'</div>';
+}
+function showCharacterBubble(id){
+ S.activeBubble=String(id);S.walk[id]=S.walk[id]||{x:50,y:50};render();
+ clearTimeout(window.hatamonBubbleTimer);
+ window.hatamonBubbleTimer=setTimeout(function(){if(String(S.activeBubble)===String(id)){S.activeBubble=null;render();}},10000);
+}
+function openCharacterDetail(id){
+ clearTimeout(window.hatamonBubbleTimer);S.activeBubble=null;S.sel=S.hs.find(function(h){return String(h.id)===String(id);})||null;render();
 }
 async function reg(){
   const id=$("#nid").value.trim(), name=$("#nname").value.trim()||"はたもん";
@@ -306,13 +347,18 @@ function dragStart(e,kind,idx){
   };
   addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up);
 }
-// はたもんが庭を歩く
-setInterval(()=>{
-  if(S.view!=="garden"||S.gv!=="main")return;
-  S.hs.forEach(h=>{const el=$("#wk-"+h.id);if(!el)return;
-    const p=S.walk[h.id]||(S.walk[h.id]={x:30,y:50}),nx=3+Math.random()*78,ny=15+Math.random()*65;
-    el.style.transform=nx<p.x?"scaleX(-1)":"scaleX(1)";p.x=nx;p.y=ny;el.style.left=nx+"%";el.style.top=ny+"%";});
-},3600);
+// 庭ではたもんがゆっくり歩く。吹き出し表示中・別画面では停止。
+setInterval(function(){
+ if(S.view!=="home"||S.sel||S.edit||S.activeBubble!==null||document.hidden)return;
+ var yard=$("#yard");if(!yard)return;
+ S.hs.slice(0,4).forEach(function(h){
+   var el=yard.querySelector('[data-hid="'+String(h.id).replace(/"/g,'')+'"]');if(!el)return;
+   var p=S.walk[h.id]||(S.walk[h.id]={x:50,y:50});
+   var nx=8+Math.random()*84,ny=19+Math.random()*66;
+   el.style.transform="translate(-50%,-50%) scaleX("+(nx<p.x?-1:1)+")";
+   p.x=nx;p.y=ny;el.style.left=nx+"%";el.style.top=ny+"%";
+ });
+},6500);
 
 // ---------- マイページ ----------
 function meView(){
