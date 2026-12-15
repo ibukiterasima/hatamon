@@ -65,12 +65,16 @@ const ymd = d => new Date(d).toLocaleDateString("sv");
 // はたもんごとに番号を固定し、成長段階ごとに対応する画像を表示する
 function characterNumber(h){
   const stage=stageOf(h);
-  let hash=0;
-  for(const ch of String(h.device_id||h.id||h.name||"hatamon")) hash=(hash*31+ch.charCodeAt(0))>>>0;
-  if(stage===0)return 1;
-  if(stage===1)return 2+(hash%3);
-  if(stage===2)return 5+(hash%5);
-  return 10+(hash%19);
+  const ranges=[[1,1],[2,4],[5,9],[10,28]];
+  const [first,last]=ranges[stage];
+  // 成長段階ごとに独立してランダム決定。端末内に保存して再表示でも固定する。
+  const key="hatamon-character-"+h.id+"-stage-"+stage;
+  let chosen=Number(localStorage.getItem(key));
+  if(!Number.isInteger(chosen)||chosen<first||chosen>last){
+    chosen=first+Math.floor(Math.random()*(last-first+1));
+    localStorage.setItem(key,String(chosen));
+  }
+  return chosen;
 }
 const characterSrc = h => `hatamon%20character%20(${characterNumber(h)}).png`;
 const img = (h, cls) => `<img class="${cls}" src="${characterSrc(h)}" alt="${STAGES[stageOf(h)].n}">`;
