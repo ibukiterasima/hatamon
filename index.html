@@ -44,6 +44,45 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-t
 nav button{flex:1;background:none;color:var(--sub);border-radius:0;padding:14px 4px;font-size:.85em}
 nav button.on{color:var(--main);box-shadow:inset 0 3px 0 var(--main)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#4a3a1f;color:#fff;padding:10px 16px;border-radius:20px;display:none;max-width:90%}
+
+/* はたもん pixel-game redesign */
+@import url('https://fonts.googleapis.com/css2?family=DotGothic16&display=swap');
+:root{--ink:#34251b;--pixel-line:#49301f;--glass:rgba(255,255,239,.92)}
+body{font-family:'DotGothic16',monospace;background:#d9efad;color:var(--ink);padding:0;max-width:560px;image-rendering:pixelated}
+button,input{font-family:'DotGothic16',monospace}
+#app{min-height:100svh;padding-bottom:70px}
+.hero{display:none}
+.game-home{position:relative;width:100%;height:calc(100svh - 66px);min-height:620px;overflow:hidden;background:#b8e78b url('庭.png') center center/cover no-repeat;image-rendering:pixelated}
+.game-top{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:8}
+.game-logo{font-size:20px;color:#fff7d5;text-shadow:2px 2px 0 #553d27,-1px -1px 0 #553d27,1px -1px 0 #553d27,-1px 1px 0 #553d27}
+.gear{width:54px;height:54px;padding:0;border:3px solid #fff3dc;border-radius:50%;background:#efb4d5;color:#fff;font-size:28px;box-shadow:0 3px 0 #9e6b7f}
+.game-character{position:absolute;width:25%;max-width:130px;height:auto;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(1px 2px 0 rgba(55,40,24,.35));cursor:pointer}
+.game-character.c0{left:13%;top:52%}.game-character.c1{right:14%;top:30%}
+.game-character.c2{left:17%;top:72%}.game-character.c3{right:12%;top:62%}
+.char-bubble{position:absolute;z-index:4;width:42%;max-width:230px;min-height:112px;padding:9px 9px 17px;background:var(--glass);border:2px solid rgba(255,255,255,.9);border-radius:13px;color:#241d18;text-align:center;box-shadow:0 3px 0 rgba(70,54,32,.12);cursor:pointer}
+.char-bubble:after{content:"";position:absolute;left:48%;bottom:-17px;width:26px;height:26px;background:var(--glass);border-right:2px solid rgba(255,255,255,.9);border-bottom:2px solid rgba(255,255,255,.9);transform:rotate(45deg)}
+.char-bubble.b0{left:5%;top:39%}.char-bubble.b1{right:6%;top:17%}
+.char-bubble.b2{left:6%;top:60%}.char-bubble.b3{right:5%;top:48%}
+.bubble-name{font-size:13px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moisture-row{display:flex;align-items:center;gap:5px;background:#d9e4d2;height:25px;text-align:left;padding:2px 6px;font-size:12px}
+.drop{font-size:20px;color:#4ca9df;text-shadow:1px 1px #fff}
+.hearts{display:flex;justify-content:space-between;font-family:Arial,sans-serif;font-size:22px;line-height:1.2;margin:6px 0 3px}
+.heart-on{color:#f01822;text-shadow:1px 1px #511}
+.heart-off{color:#d9c9a8;text-shadow:1px 1px #9c8c70}
+.inspect{height:35px;border-radius:20px;background:#cbd5df;display:flex;align-items:center;justify-content:center;color:#151515;font-family:Arial,sans-serif;font-size:29px;line-height:1}
+.game-actions{position:absolute;z-index:7;left:8%;right:8%;bottom:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.game-actions button{border:0;border-radius:0;min-height:64px;padding:8px 2px;font-size:17px;color:#20190f;box-shadow:0 4px 0 rgba(78,61,36,.18)}
+.game-actions button:nth-child(1){background:#ffd37b}.game-actions button:nth-child(2){background:#e6f47d}.game-actions button:nth-child(3){background:#72d8f0}
+.empty-game{position:absolute;inset:25% 10% auto;text-align:center;background:rgba(255,255,238,.9);padding:18px;border:2px solid #fff;border-radius:12px}
+nav{height:66px;background:#fff8df;border-top:3px solid #c7ad77}
+nav button{font-size:12px;color:#786348}
+nav button.on{color:#4c351f;box-shadow:inset 0 3px #8eae4b}
+.card{border:2px solid #8d704b;border-radius:8px;box-shadow:2px 3px 0 rgba(80,60,35,.12)}
+h1,h2,h3,.bubble,.sub{font-family:'DotGothic16',monospace}
+.pf{border:2px solid #49301f;border-radius:3px;box-shadow:2px 2px 0 rgba(50,35,20,.3);font-family:'DotGothic16',monospace}
+.yard{border:3px solid #7d9d4e;border-radius:4px}
+.tile{border:2px solid #513b28;border-radius:3px;box-shadow:2px 2px 0 rgba(40,30,20,.2)}
+
 </style>
 </head>
 <body>
@@ -151,23 +190,45 @@ function gaugeHtml(h){
 }
 function detailView(h){
   const st=STAGES[stageOf(h)], th=h.last&&h.last.needs_water;
-  return `<button class="ghost" onclick="S.sel=null;render()">もどる</button>
-  <div class="card">${img(h,"chara"+(th?" thirsty":""))}
-  <div class="bubble">${!h.last?"まだデータがないよ":th?"のど乾いたー":"いいきもち"}</div>
-  <h2 style="text-align:center">${esc(h.name)} <span class="sub">${st.n}</span></h2>
-  ${gaugeHtml(h)}
-  <div class="row"><span>つち ${h.last?h.last.moisture_pct+"%":"-"}</span><span>${h.streak}日連続</span><span>${h.pts}pt</span></div>
-  <p class="sub" style="margin:10px 0 0">センサーの数値: <b>${h.last?h.last.raw:"-"}</b>${h.last?" / 更新 "+new Date(h.last.created_at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):""}</p></div>`;
+  const pct=h.last&&h.last.moisture_pct!=null?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0;
+  const hearts=Math.round(pct/20);
+  return `<div class="game-home" style="display:flex;align-items:center;justify-content:center;background-image:linear-gradient(rgba(205,230,163,.55),rgba(205,230,163,.55)),url('庭.png')">
+    <div style="position:absolute;inset:0;backdrop-filter:blur(4px);background:rgba(246,248,220,.18)"></div>
+    <div style="position:relative;z-index:2;width:78%;text-align:center;background:rgba(255,255,239,.93);border:3px solid #fff;border-radius:12px;padding:18px 14px 28px;box-shadow:0 4px 0 rgba(65,49,29,.15)">
+      <h2 style="margin:0 0 10px">${esc(h.name)}</h2>
+      <div class="moisture-row" style="height:38px;font-size:17px"><span class="drop">💧</span><span>水分 ${h.last&&h.last.moisture_pct!=null?Math.round(pct)+'%':'--'}</span></div>
+      <div class="hearts" style="font-size:32px;margin:12px 0">${Array.from({length:5},(_,n)=>`<span class="${n<hearts?'heart-on':'heart-off'}">♥</span>`).join("")}</div>
+      <div class="row" style="justify-content:center;gap:8px"><button onclick="toast('お世話機能は次の更新でつなぐよ')">ごはん</button><button onclick="toast('あそぶ機能は次の更新でつなぐよ')">あそぶ</button></div>
+    </div>
+    <div style="position:absolute;z-index:3;bottom:8%;width:42%;max-width:190px">${img(h,"chara"+(th?" thirsty":""))}</div>
+    <button class="ghost" style="position:absolute;z-index:4;top:14px;left:14px" onclick="S.sel=null;render()">もどる</button>
+  </div>`;
 }
 function homeView(){
-  if(S.sel)return detailView(S.sel);
-  const list=S.hs.map(h=>{const st=STAGES[stageOf(h)],th=h.last&&h.last.needs_water;
-    return `<div class="card item row" onclick="S.sel=S.hs.find(x=>x.id==='${h.id}');render()">${img(h,"thumb")}
-    <div style="flex:1"><b>${esc(h.name)}</b><div class="sub">${st.n} / ${th?"のど乾いたー":"元気"}</div></div><span>&rsaquo;</span></div>`}).join("");
-  return `<h2>ホーム</h2>${list||`<p class="sub">まだはたもんがいません。登録してみよう。</p>`}
-  ${S.adding?`<div class="card"><h3>はたもんを登録</h3><input id="nid" placeholder="はたもんID(8桁の英数字)" maxlength="8"><input id="nname" placeholder="なまえ(例: にんじん)" maxlength="20">
-  <div class="row"><button class="ghost" onclick="S.adding=false;render()">やめる</button><button onclick="reg()">登録する</button></div></div>`
-  :`<button style="width:100%" onclick="S.adding=true;render()">はたもんを登録する</button>`}`;
+  const positions=["c0","c1","c2","c3"], bubbles=["b0","b1","b2","b3"];
+  const chars=S.hs.slice(0,4).map((h,i)=>{
+    const pct=h.last&&Number.isFinite(Number(h.last.moisture_pct))?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0;
+    const hearts=Math.max(0,Math.min(5,Math.round(pct/20)));
+    return `<img class="game-character ${positions[i]}" src="${characterSrc(h)}" alt="" onclick="S.sel=S.hs.find(x=>x.id==='${h.id}');S.view='home';render()">
+      <div class="char-bubble ${bubbles[i]}" onclick="S.sel=S.hs.find(x=>x.id==='${h.id}');S.view='home';render()">
+        <div class="bubble-name">${esc(h.name)}</div>
+        <div class="moisture-row"><span class="drop">💧</span><span>水分 ${h.last&&h.last.moisture_pct!=null?Math.round(pct)+'%':'--'}</span></div>
+        <div class="hearts">${Array.from({length:5},(_,n)=>`<span class="${n<hearts?'heart-on':'heart-off'}">♥</span>`).join("")}</div>
+        <div class="inspect">⌕</div>
+      </div>`;
+  }).join("");
+  return `<div class="game-home">
+    <div class="game-top"><div class="game-logo">はたもん</div><button class="gear" onclick="S.view='me';render()" aria-label="設定">⚙</button></div>
+    ${chars}
+    ${!S.hs.length?`<div class="empty-game"><h2>はたもんの庭</h2><p>まだはたもんがいないよ。</p><button onclick="S.view='home';S.adding=true;render()">はたもんを登録</button></div>`:''}
+    ${S.hs.length>4?`<div style="position:absolute;left:8px;top:8%;background:#fff9d9;padding:5px 9px;border:2px solid #8d704b;border-radius:4px;font-size:12px">ほか ${S.hs.length-4}匹</div>`:''}
+    ${S.adding?`<div class="empty-game" style="top:30%"><h3>はたもんを登録</h3><input id="nid" placeholder="はたもんID(8桁の英数字)" maxlength="8"><input id="nname" placeholder="なまえ" maxlength="20"><button onclick="reg()">登録する</button> <button class="ghost" onclick="S.adding=false;render()">とじる</button></div>`:''}
+    <div class="game-actions">
+      <button onclick="S.sel=S.hs[0]||null;S.view='home';render()">おせわ</button>
+      <button onclick="S.view='garden';S.edit=true;S.gv='main';render()">もようがえ</button>
+      <button onclick="S.view='garden';S.gv='shop';render()">ショップ</button>
+    </div>
+  </div>`;
 }
 async function reg(){
   const id=$("#nid").value.trim(), name=$("#nname").value.trim()||"はたもん";
