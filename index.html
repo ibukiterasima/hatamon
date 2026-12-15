@@ -136,6 +136,34 @@ body{max-width:none;width:100%;padding:0 0 66px}
  .char-bubble{width:min(190px,55vw);font-size:12px}
 }
 
+
+/* RPG-style panels and party registration */
+body{max-width:none;width:100%;padding:0 0 66px;background:#a9d878}
+#app{width:100%;max-width:none}
+.pixel-panel{background:#fff4cf;border:4px solid #765333;outline:2px solid #fff0c8;box-shadow:4px 5px 0 rgba(58,43,25,.35),inset 0 0 0 2px #d8b978;border-radius:3px;color:#49301f}
+.pixel-panel h2,.pixel-panel h3{color:#49301f;text-shadow:1px 1px #fff}
+.pixel-panel input{background:#fffdf0;border:3px solid #9b794b;border-radius:2px;box-shadow:inset 2px 2px #e8d8ac;padding:12px;color:#49301f}
+.pixel-panel input:focus{outline:2px solid #79a94c;border-color:#527b37}
+.pixel-btn{border:3px solid #684b2c!important;border-radius:2px!important;box-shadow:0 4px 0 #684b2c!important;background:#e5a94e!important;color:#3b2817!important;text-shadow:1px 1px #fff0bd;transition:transform .1s steps(2),box-shadow .1s steps(2)}
+.pixel-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #684b2c!important}
+.pixel-btn:disabled{opacity:.6}
+.pixel-btn.secondary{background:#a9d5e8!important}
+.party-open{position:absolute;right:84px;top:16px;z-index:9;padding:9px 12px;font-size:13px}
+.game-top .gear{width:auto;min-width:54px;height:42px;padding:7px 10px;border-radius:3px;border:3px solid #fff0c8;box-shadow:0 3px 0 #8b6175}
+.add-overlay{position:fixed;z-index:50;inset:0;background:rgba(40,55,30,.52);display:flex;align-items:center;justify-content:center;padding:18px;animation:bubblePop .18s steps(3)}
+.add-panel{width:min(440px,94vw);padding:20px;position:relative}
+.add-panel:before{content:"";position:absolute;inset:6px;border:1px dashed #b18b54;pointer-events:none}
+.add-panel>*{position:relative}
+.add-panel .sub{color:#806442}
+.add-panel .row{margin-top:12px}
+.add-panel label{display:block;text-align:left;font-size:13px;margin:8px 0 3px;color:#65492b}
+.game-actions button{border:3px solid #684b2c;border-radius:2px;box-shadow:0 4px 0 rgba(78,61,36,.65);text-shadow:1px 1px rgba(255,255,255,.5)}
+.game-actions button:active{box-shadow:0 1px 0 rgba(78,61,36,.65)}
+.card{border-radius:3px;background:#fff4cf;border:3px solid #765333;box-shadow:3px 4px 0 rgba(58,43,25,.22)}
+nav{background:#fff4cf;border-top:3px solid #765333}
+nav button{border-radius:0}
+#toast{border:3px solid #fff0c8;border-radius:3px;box-shadow:3px 4px 0 rgba(40,30,20,.3);font-family:'DotGothic16',monospace}
+
 </style>
 </head>
 <body>
@@ -262,7 +290,7 @@ function homeView(){
    return '<div class="character-unit '+(active?'paused':'walking')+'" data-hid="'+esc(h.id)+'" style="left:'+p.x+'%;top:'+p.y+'%"><img class="game-character" src="'+characterSrc(h)+'" alt="'+esc(h.name)+'" onclick="showCharacterBubble(\''+h.id+'\')">'+bubble+'</div>';
  }).join('');
  var tray=S.edit?'<div class="card tray" style="position:absolute;z-index:9;left:5%;right:5%;bottom:92px;max-height:27%;overflow:auto"><h3>もちもの</h3><div class="sub">家具を庭にドラッグして置いてね</div>'+unplaced().map(function(id,j){return '<span class="tile" style="background:'+ITEMS[id][0]+'" onpointerdown="dragStart(event,\'tray\','+j+')">'+ITEMS[id][1]+'</span>';}).join('')+'</div>':'';
- return '<div class="game-home"><div class="game-yard '+(S.edit?'edit':'')+'" id="yard">'+placed+chars+'</div><div class="game-top"><div class="game-logo">はたもん</div><button class="gear" onclick="S.view=\'me\';render()" aria-label="設定">設定</button></div>'+(S.adding?'<div class="empty-game" style="z-index:12;top:28%"><h3>はたもんを登録</h3><input id="nid" placeholder="はたもんID(8桁の英数字)" maxlength="8"><input id="nname" placeholder="なまえ" maxlength="20"><button onclick="reg()">登録する</button><button class="ghost" onclick="S.adding=false;render()">とじる</button></div>':'')+tray+'<div class="game-actions"><button onclick="'+(S.hs.length?'openCharacterDetail(\''+S.hs[0].id+'\')':'S.adding=true;render()')+'">おせわ</button><button onclick="S.edit=!S.edit;render()">'+(S.edit?'配置完了':'もようがえ')+'</button><button onclick="S.gv=\'shop\';S.view=\'garden\';render()">ショップ</button></div>'+(!S.hs.length&&!S.adding?'<div class="empty-game"><p>まだはたもんがいないよ。</p><button onclick="S.adding=true;render()">はたもんを登録</button></div>':'')+'</div>';
+ return '<div class="game-home"><div class="game-yard '+(S.edit?'edit':'')+'" id="yard">'+placed+chars+'</div><div class="game-top"><div class="game-logo">はたもん</div><button class="party-open pixel-btn" onclick="S.adding=true;render()">＋ なかま</button><button class="gear" onclick="S.view=\'me\';render()" aria-label="設定">設定</button></div>'+(S.adding?'<div class="add-overlay"><div class="pixel-panel add-panel"><h2>なかまを むかえる</h2><p class="sub">センサーのIDを入力してね。まだデータが届いていなくても登録できるよ。</p><label for="nid">センサーID（半角英数字8文字）</label><input id="nid" placeholder="例：PTHQAYE1" maxlength="8" autocomplete="off"><label for="nname">なまえ</label><input id="nname" placeholder="はたもんの名前" maxlength="20"><div class="row"><button class="pixel-btn secondary" onclick="S.adding=false;render()">やめる</button><button class="pixel-btn" data-register-submit onclick="reg()">この子をむかえる</button></div></div></div>':'')+tray+'<div class="game-actions"><button onclick="'+(S.hs.length?'openCharacterDetail(\''+S.hs[0].id+'\')':'S.adding=true;render()')+'">おせわ</button><button onclick="S.edit=!S.edit;render()">'+(S.edit?'配置完了':'もようがえ')+'</button><button onclick="S.gv=\'shop\';S.view=\'garden\';render()">ショップ</button></div>'+(!S.hs.length&&!S.adding?'<div class="empty-game"><p>まだはたもんがいないよ。</p><button onclick="S.adding=true;render()">はたもんを登録</button></div>':'')+'</div>';
 }
 function showCharacterBubble(id){
  S.activeBubble=String(id);S.walk[id]=S.walk[id]||{x:50,y:50};render();
@@ -273,13 +301,25 @@ function openCharacterDetail(id){
  clearTimeout(window.hatamonBubbleTimer);S.activeBubble=null;S.sel=S.hs.find(function(h){return String(h.id)===String(id);})||null;render();
 }
 async function reg(){
-  const id=$("#nid").value.trim(), name=$("#nname").value.trim()||"はたもん";
-  if(!/^[0-9A-Za-z]{8}$/.test(id))return toast("IDは8桁の英数字です");
-  const {data:l}=await SB.from("soil_readings").select("id").eq("device_id",id).limit(1);
-  if(!l||!l.length)return toast("このIDのデータが見つかりません。IDと機械の電源を確認してね");
-  const {error}=await SB.from("hatamons").insert({device_id:id,name});
-  if(error)return toast(error.code==="23505"?"このIDはすでに登録されています":error.message);
-  S.adding=false;await load();S.sel=S.hs.find(h=>h.device_id===id)||null;toast("はたもんが生まれたよ!");render();
+  const id=($("#nid")?.value||"").trim().toUpperCase();
+  const name=($("#nname")?.value||"").trim()||"はたもん";
+  if(!/^[0-9A-Z]{8}$/.test(id))return toast("IDは半角英数字8文字で入力してね");
+  if(S.hs.some(h=>String(h.device_id).toUpperCase()===id))return toast("このIDはもう庭にいるよ");
+  const submit=document.querySelector("[data-register-submit]");
+  if(submit){submit.disabled=true;submit.textContent="とうろく中…";}
+  try{
+    const {data,error}=await SB.from("hatamons").insert({device_id:id,name}).select().single();
+    if(error){
+      const msg=error.code==="23505"?"このIDはすでに登録されているよ":error.code==="42501"?"登録する権限がないみたい。SupabaseのRLS設定を確認してね":error.message||"登録に失敗したよ";
+      toast(msg);if(submit){submit.disabled=false;submit.textContent="この子をむかえる";}return;
+    }
+    S.adding=false;await load();
+    S.sel=S.hs.find(h=>String(h.device_id).toUpperCase()===id)||null;
+    S.activeBubble=null;toast("新しい仲間が庭にやってきたよ！");render();
+  }catch(e){
+    toast("通信エラー："+(e&&e.message?e.message:"もう一度ためしてね"));
+    if(submit){submit.disabled=false;submit.textContent="この子をむかえる";}
+  }
 }
 
 // ---------- はたもんの庭 ----------
