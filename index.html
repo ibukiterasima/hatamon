@@ -46,7 +46,7 @@ nav button.on{color:var(--main);box-shadow:inset 0 3px 0 var(--main)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#4a3a1f;color:#fff;padding:10px 16px;border-radius:20px;display:none;max-width:90%}
 
 /* はたもん pixel-game redesign */
-@import url('https://fonts.googleapis.com/css2?family=DotGothic16&display=swap');
+
 :root{--ink:#34251b;--pixel-line:#49301f;--glass:rgba(255,255,239,.92)}
 body{font-family:'DotGothic16',monospace;background:#d9efad;color:var(--ink);padding:0;max-width:560px;image-rendering:pixelated}
 button,input{font-family:'DotGothic16',monospace}
@@ -164,6 +164,46 @@ nav{background:#fff4cf;border-top:3px solid #765333}
 nav button{border-radius:0}
 #toast{border:3px solid #fff0c8;border-radius:3px;box-shadow:3px 4px 0 rgba(40,30,20,.3);font-family:'DotGothic16',monospace}
 
+
+@import url('https://fonts.googleapis.com/css2?family=DotGothic16&display=swap');
+/* Unified RPG presentation across every screen */
+:root{--rpg-wood:#68482b;--rpg-dark:#392719;--rpg-paper:#fff1c8;--rpg-edge:#a77b43;--rpg-green:#779c48;--rpg-gold:#f0c66b}
+html,body{font-family:'DotGothic16',monospace!important}
+button,input{font-family:'DotGothic16',monospace!important}
+.card,.detail-card,.add-panel,.tray,.shop .row,.empty-game{background:var(--rpg-paper);border:4px solid var(--rpg-wood);border-radius:3px;box-shadow:inset 0 0 0 2px #e3c78b,4px 5px 0 rgba(48,34,20,.28)}
+button{border:3px solid #684b2c;border-radius:3px;box-shadow:0 4px 0 #684b2c;transition:transform .12s steps(2),filter .12s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #684b2c;filter:brightness(.94)}
+input{border:3px solid #9b794b!important;border-radius:2px!important;background:#fffdf0!important;box-shadow:inset 2px 2px #e8d8ac}
+nav{background:#fff0c8;border-top:4px solid #68482b;box-shadow:0 -3px 0 rgba(255,255,255,.65)}
+nav button{box-shadow:none;border:0!important;background:transparent!important}
+nav button:active{box-shadow:none;transform:translateY(2px)}
+.auth-screen{min-height:100svh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 16px;background:linear-gradient(rgba(38,67,35,.18),rgba(38,67,35,.38)),url('庭.png') center/cover fixed;position:relative;overflow:hidden}
+.auth-screen:before,.auth-screen:after{content:"";position:absolute;width:180px;height:180px;border:3px dashed rgba(255,246,204,.55);transform:rotate(45deg);pointer-events:none}
+.auth-screen:before{left:-100px;top:12%}.auth-screen:after{right:-100px;bottom:10%}
+.auth-stars{color:#fff0ae;font-size:24px;text-shadow:2px 2px #634a2e;letter-spacing:8px;animation:authTwinkle 2.6s steps(3) infinite}
+@keyframes authTwinkle{50%{opacity:.45;transform:translateY(-3px)}}
+.auth-book{width:min(460px,96vw);padding:28px 24px 22px;text-align:center;position:relative;z-index:1;animation:authRise .45s steps(5) both}
+@keyframes authRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.auth-emblem{width:58px;height:58px;margin:-3px auto 10px;display:grid;place-items:center;background:#8fb65b;color:#fff5cb;border:4px solid #68482b;box-shadow:0 4px 0 #68482b;font-size:30px;text-shadow:2px 2px #49632f}
+.auth-kicker{font-size:10px;letter-spacing:2px;color:#94703d;margin:4px 0}
+.auth-title{font-size:clamp(30px,8vw,43px);color:#5c3d23;text-shadow:2px 2px #e6c987;margin:0}
+.auth-lead{font-size:13px;color:#765a35;margin:8px 0 18px}
+.auth-divider{display:flex;align-items:center;gap:10px;color:#a67b3d;margin:14px 0}
+.auth-divider:before,.auth-divider:after{content:"";height:2px;background:#c9a66a;flex:1}
+.auth-tabs{gap:8px;margin:0 0 16px}
+.auth-tabs button{flex:1;background:#e7d5a6;color:#68482b;border:3px solid #947044;border-radius:2px;box-shadow:0 3px 0 #947044;font-size:13px}
+.auth-tabs button.on{background:#9fc66c;color:#263b20;border-color:#587b39;box-shadow:0 3px 0 #587b39}
+.auth-prompt{font-size:13px;color:#62472a;margin:8px 0 16px}
+.auth-label{display:block;text-align:left;font-size:12px;color:#68482b;margin:8px 0 4px}
+.auth-book input{width:100%;padding:13px;font-size:14px}
+.auth-start{width:100%;margin-top:12px;padding:13px 8px;font-size:15px;background:#e6b85e!important}
+.auth-note{font-size:10px;color:#987b51;margin:16px 0 0}
+.auth-footer{z-index:1;color:#fff2c7;text-shadow:2px 2px #493521;font-size:10px;letter-spacing:2px}
+.game-logo{font-family:'DotGothic16',monospace}
+.detail-screen{background-color:#a9d878}
+.detail-card{border-radius:3px}
+@media(min-width:760px){.auth-book{padding:34px 34px 26px}.auth-screen{background-position:center 55%}}
+
 </style>
 </head>
 <body>
@@ -238,14 +278,26 @@ async function saveF(){const {error}=await SB.from("profiles").update({furniture
 const pw = e => "hatamon-proto-" + e.toLowerCase();
 function loginView(){
   const m=S.mode==="signup";
-  return `<div class="hero"><h1>はたもん</h1><p class="sub">水やりをして、はたもんを育てよう</p></div>
-  <div class="card"><div class="tabs">
-    <button class="${m?"":"on"}" onclick="setMode('login')">ログイン</button>
-    <button class="${m?"on":""}" onclick="setMode('signup')">新規登録</button></div>
-  <p class="sub">${m?"メールアドレスを入力して、はじめましょう。":"登録したメールアドレスを入力してください。"}</p>
-  <input id="em" type="email" placeholder="メールアドレス" value="${esc(S.email)}" autocomplete="email">
-  <button style="width:100%" onclick="go()">${m?"新規登録":"ログイン"}</button></div>
-  <p class="sub" style="text-align:center">試作品のため、メールアドレスだけでログインできます。</p>`;
+  return `<main class="auth-screen">
+    <div class="auth-stars" aria-hidden="true">✦　·　✧　　·　✦</div>
+    <section class="auth-book pixel-panel">
+      <div class="auth-emblem">H</div>
+      <p class="auth-kicker">FOREST ADVENTURE</p>
+      <h1 class="auth-title">はたもん</h1>
+      <p class="auth-lead">土を育てて、森のなかまと冒険しよう。</p>
+      <div class="auth-divider"><span>◆</span></div>
+      <div class="tabs auth-tabs">
+        <button class="${m?"":"on"}" onclick="setMode('login')">ログイン</button>
+        <button class="${m?"on":""}" onclick="setMode('signup')">新しい冒険</button>
+      </div>
+      <p class="auth-prompt">${m?"はじめての冒険だね！":"冒険のつづきから はじめよう。"}</p>
+      <label class="auth-label" for="em">メールアドレス</label>
+      <input id="em" type="email" placeholder="メールアドレス" value="${esc(S.email)}" autocomplete="email">
+      <button class="pixel-btn auth-start" onclick="go()">▶　${m?"冒険をはじめる":"冒険をつづける"}</button>
+      <p class="auth-note">メールアドレスで冒険データを管理するよ。</p>
+    </section>
+    <p class="auth-footer">— THE LITTLE GARDEN QUEST —</p>
+  </main>`;
 }
 function setMode(m){S.mode=m;render();}
 async function go(){
