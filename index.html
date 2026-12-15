@@ -409,11 +409,11 @@ function furnitureArt(id,rotation=0){
 function gardenView(){
   if(S.gv==="shop")return shopView();
   const pl=F().placed.map((o,i)=>{const [c,n]=ITEMS[o.id],[w,h]=dim(o);
-    return `<div class="pf furniture-piece ${(o.r||0)%2?"turned":""}" ${S.edit?`onpointerdown="dragStart(event,'placed',${i})"`:""} style="left:${o.x*10}%;top:${o.y*12.5}%;width:${w*10}%;height:${h*12.5}%" title="${n}">${furnitureArt(o.id,o.r||0)}</div>`}).join("");
+    return `<div class="pf furniture-piece ${(o.r||0)%2?"turned":""}" ${S.edit?`onpointerdown="dragStart(event,'placed',${i})"`:`onclick="S.menu=${i};render()"`} style="left:${o.x*10}%;top:${o.y*12.5}%;width:${w*10}%;height:${h*12.5}%" title="${n}">${furnitureArt(o.id,o.r||0)}</div>`}).join("");
   const wk=S.hs.map(h=>{const p=S.walk[h.id]||(S.walk[h.id]={x:10+Math.random()*60,y:25+Math.random()*50});
     return `<img class="wk" id="wk-${h.id}" src="${characterSrc(h)}" alt="" style="left:${p.x}%;top:${p.y}%">`}).join("");
   let menu="";
-  if(S.edit&&S.menu!==null&&F().placed[S.menu]){const o=F().placed[S.menu],[w,h]=dim(o),below=o.y+h<ROWS-1;
+  if(S.menu!==null&&F().placed[S.menu]){const o=F().placed[S.menu],[w,h]=dim(o),below=o.y+h<ROWS-1;
     menu=`<div class="menu furniture-menu" style="left:${Math.min(o.x*10,55)}%;top:${below?(o.y+h)*12.5:Math.max(0,(o.y-1)*12.5)}%"><button onclick="rot(${S.menu})">↻ 回転</button><button class="ghost" onclick="store(${S.menu})">片付ける</button><button class="ghost" onclick="S.menu=null;render()">とじる</button></div>`;}
   const tray=S.edit?`<div class="card tray"><h3>もちもの</h3><div class="sub">家具を選んで庭にドラッグ。庭の家具はタップして片付けられるよ。</div>
     <div class="furniture-inventory">${unplaced().map((id,j)=>`<button class="inventory-item" onpointerdown="dragStart(event,'tray',${j})">${furnitureArt(id)}<span>${ITEMS[id][1]}</span></button>`).join("")||`<div class="sub">置いていない家具はありません。ショップで買えるよ。</div>`}</div></div>`:"";
