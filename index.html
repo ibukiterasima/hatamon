@@ -205,6 +205,32 @@ nav button:active{box-shadow:none;transform:translateY(2px)}
 .detail-card{border-radius:3px}
 @media(min-width:760px){.auth-book{padding:34px 34px 26px}.auth-screen{background-position:center 55%}}
 
+
+/* Furniture sprites and compact pixel-game typography */
+html,body,#app,button,input,select,textarea{font-family:'DotGothic16',monospace!important}
+body{font-size:12px}
+button,input,select,textarea,.sub,.bubble-name,.shop-furniture-info span{font-size:12px}
+h1{font-size:22px}h2{font-size:16px}h3{font-size:14px}
+.pf.furniture-piece{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible;display:flex;align-items:center;justify-content:center;padding:2px;z-index:2}
+.furniture-art{display:block;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(1px 2px 0 rgba(55,40,24,.28))}
+.furniture-piece.turned .furniture-art{width:200%;height:50%;max-width:none;flex:none;transform:rotate(90deg)}
+.furniture-piece:not(.turned) .furniture-art{width:100%;height:100%}
+.furniture-menu{z-index:12;display:flex;gap:5px;white-space:nowrap;background:#fff1c8;border:3px solid #68482b;border-radius:3px;padding:5px;box-shadow:3px 4px 0 rgba(48,34,20,.3)}
+.furniture-menu button{font-size:11px;padding:7px 9px}
+.furniture-inventory{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.inventory-item{display:flex;min-height:88px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px;background:#fff4d4;color:#503722;border:2px solid #987348;box-shadow:0 3px 0 #68482b}
+.inventory-item .furniture-art{height:48px;width:100%;object-fit:contain}
+.inventory-item span{font-size:10px;line-height:1.35}
+.shop-furniture-row{display:grid;grid-template-columns:68px 1fr auto;align-items:center;gap:10px;padding:8px 0;border-bottom:2px dotted #c7a777}
+.shop-furniture-art{width:64px;height:58px;display:flex;align-items:center;justify-content:center}
+.shop-furniture-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.shop-furniture-info b{font-size:12px;line-height:1.45}
+.shop-furniture-info span{font-size:10px;color:#94764d}
+.shop-furniture-row .furniture-art{max-width:64px;max-height:54px;object-fit:contain}
+.shop-points{font-size:22px;color:#89602d;margin-top:5px}
+.drag-preview{background:rgba(255,241,200,.45)!important}
+@media(max-width:520px){.shop-furniture-row{grid-template-columns:56px 1fr auto}.shop-furniture-art{width:52px}.shop-furniture-row .furniture-art{max-width:52px}}
+
 </style>
 </head>
 <body>
@@ -376,28 +402,31 @@ async function reg(){
 }
 
 // ---------- はたもんの庭 ----------
+function furnitureArt(id,rotation=0){
+  const name=ITEMS[id]?.[1]||"家具";
+  return `<img class="furniture-art ${rotation%2?"turned":""}" src="furniture/${id}.svg" alt="${esc(name)}" draggable="false">`;
+}
 function gardenView(){
   if(S.gv==="shop")return shopView();
   const pl=F().placed.map((o,i)=>{const [c,n]=ITEMS[o.id],[w,h]=dim(o);
-    return `<div class="pf" ${S.edit?`onpointerdown="dragStart(event,'placed',${i})"`:""} style="left:${o.x*10}%;top:${o.y*12.5}%;width:${w*10}%;height:${h*12.5}%;background:${c}${(o.r||0)%2?";writing-mode:vertical-rl":""}">${n}</div>`}).join("");
+    return `<div class="pf furniture-piece ${(o.r||0)%2?"turned":""}" ${S.edit?`onpointerdown="dragStart(event,'placed',${i})"`:""} style="left:${o.x*10}%;top:${o.y*12.5}%;width:${w*10}%;height:${h*12.5}%" title="${n}">${furnitureArt(o.id,o.r||0)}</div>`}).join("");
   const wk=S.hs.map(h=>{const p=S.walk[h.id]||(S.walk[h.id]={x:10+Math.random()*60,y:25+Math.random()*50});
     return `<img class="wk" id="wk-${h.id}" src="${characterSrc(h)}" alt="" style="left:${p.x}%;top:${p.y}%">`}).join("");
   let menu="";
   if(S.edit&&S.menu!==null&&F().placed[S.menu]){const o=F().placed[S.menu],[w,h]=dim(o),below=o.y+h<ROWS-1;
-    menu=`<div class="menu" style="left:${Math.min(o.x*10,55)}%;top:${below?(o.y+h)*12.5:Math.max(0,(o.y-1)*12.5)}%"><button onclick="rot(${S.menu})">回転</button><button class="ghost" onclick="store(${S.menu})">しまう</button><button class="ghost" onclick="S.menu=null;render()">とじる</button></div>`;}
-  const tray=S.edit?`<div class="card tray"><h3>もちもの</h3><div class="sub">庭にドラッグして置きます。置いた家具をタップすると、回転・しまうが選べます。</div>
-    ${unplaced().map((id,j)=>`<span class="tile" style="background:${ITEMS[id][0]}" onpointerdown="dragStart(event,'tray',${j})">${ITEMS[id][1]}</span>`).join("")||`<div class="sub">置いていない家具はありません。ショップで買えます。</div>`}</div>`:"";
-  return `<div class="row"><h2>はたもんの庭</h2><div><button class="${S.edit?"":"ghost"}" onclick="S.edit=!S.edit;S.menu=null;render()">${S.edit?"完了":"編集"}</button> <button onclick="S.gv='shop';S.edit=false;S.menu=null;render()">ショップ</button></div></div>
+    menu=`<div class="menu furniture-menu" style="left:${Math.min(o.x*10,55)}%;top:${below?(o.y+h)*12.5:Math.max(0,(o.y-1)*12.5)}%"><button onclick="rot(${S.menu})">↻ 回転</button><button class="ghost" onclick="store(${S.menu})">片付ける</button><button class="ghost" onclick="S.menu=null;render()">とじる</button></div>`;}
+  const tray=S.edit?`<div class="card tray"><h3>もちもの</h3><div class="sub">家具を選んで庭にドラッグ。庭の家具はタップして片付けられるよ。</div>
+    <div class="furniture-inventory">${unplaced().map((id,j)=>`<button class="inventory-item" onpointerdown="dragStart(event,'tray',${j})">${furnitureArt(id)}<span>${ITEMS[id][1]}</span></button>`).join("")||`<div class="sub">置いていない家具はありません。ショップで買えるよ。</div>`}</div></div>`:"";
+  return `<div class="row"><h2>はたもんの庭</h2><div><button class="${S.edit?"":"ghost"}" onclick="S.edit=!S.edit;S.menu=null;render()">${S.edit?"配置完了":"もようがえ"}</button> <button onclick="S.gv='shop';S.edit=false;S.menu=null;render()">ショップ</button></div></div>
   <div id="yard" class="yard ${S.edit?"edit":""}">${pl}${wk}${menu}</div>${tray}`;
 }
 function shopView(){
   const own=id=>F().bought.filter(x=>x===id).length;
-  const rows=Object.entries(ITEMS).map(([id,[c,n,p,w,h]])=>`<div class="row"><span><span class="tile" style="background:${c};margin:0 6px 0 0">${n}</span><span class="sub">${w}x${h}マス / もっている ${own(id)}</span></span>
-    <button ${avail()<p?"disabled":""} onclick="buy('${id}')">${p}pt</button></div>`).join("");
-  return `<div class="row"><h2>ショップ</h2><button class="ghost" onclick="S.gv='main';render()">庭にもどる</button></div>
-  <div class="card"><div class="sub">いまのポイント</div><div style="font-size:2em;font-weight:700;color:var(--main)">${avail()}pt</div></div>
+  const rows=Object.entries(ITEMS).map(([id,[c,n,p,w,h]])=>`<div class="shop-furniture-row"><div class="shop-furniture-art">${furnitureArt(id)}</div><div class="shop-furniture-info"><b>${n}</b><span>${w}×${h}マス　所持 ${own(id)}個</span></div><button ${avail()<p?"disabled":""} onclick="buy('${id}')">${p}pt</button></div>`).join("");
+  return `<div class="row"><h2>家具屋</h2><button class="ghost" onclick="S.gv='main';render()">庭にもどる</button></div>
+  <div class="card"><div class="sub">所持ポイント</div><div class="shop-points">${avail()} pt</div></div>
   <div class="card"><h3>ポイントコード</h3><div class="row"><input id="pc" placeholder="コードを入力" style="margin:0"><button onclick="redeem()">交換</button></div></div>
-  <div class="card shop"><h3>家具</h3>${rows}</div>`;
+  <div class="card shop"><h3>家具のカタログ</h3>${rows}</div>`;
 }
 function buy(id){if(avail()<ITEMS[id][2])return toast("ポイントが足りません");F().bought.push(id);toast(ITEMS[id][1]+"を買いました");saveF();}
 function redeem(){
@@ -420,8 +449,9 @@ function dragStart(e,kind,idx){
   const id=kind==="tray"?unplaced()[idx]:F().placed[idx].id, r=kind==="tray"?0:(F().placed[idx].r||0);
   const it=ITEMS[id], w=r%2?it[4]:it[3], h=r%2?it[3]:it[4];
   const g=document.createElement("div");
-  g.className="pf";g.textContent=it[1];
-  g.style.cssText=`position:fixed;z-index:50;pointer-events:none;opacity:.85;width:${w*cw}px;height:${h*ch}px;background:${it[0]}`;
+  g.className="pf furniture-piece drag-preview";
+  g.innerHTML=furnitureArt(id,r);
+  g.style.cssText=`position:fixed;z-index:50;pointer-events:none;opacity:.88;width:${w*cw}px;height:${h*ch}px`;
   document.body.appendChild(g);
   const sx=e.clientX, sy=e.clientY; let moved=false;
   const put=ev=>{g.style.left=(ev.clientX-w*cw/2)+"px";g.style.top=(ev.clientY-h*ch/2)+"px";};
