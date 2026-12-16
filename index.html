@@ -352,15 +352,18 @@ async function applyHeartDecay(){
     const lastAt=Number(entry.lastAt)||now;
     const elapsed=Math.max(0,now-lastAt);
     let progress=Math.max(0,Number(entry.progressMs)||0);
+    let nextHearts=hearts;
     if(hearts>0&&elapsed>0){
       progress+=elapsed;
       const interval=HEART_INTERVALS[heartState(h)];
       const lost=Math.floor(progress/interval);
-      if(lost>0){care[h.id].hearts=Math.max(0,hearts-lost);progress=care[h.id].hearts===0?0:progress-lost*interval;}
+      if(lost>0){
+        nextHearts=Math.max(0,hearts-lost);
+        progress=nextHearts===0?0:progress-lost*interval;
+      }
     }
-    care[h.id]={hearts:Math.max(0,hearts-Math.floor((progress+0)/Number.MAX_SAFE_INTEGER)),lastAt:now,progressMs:progress};
-    // 上で減少後の値を維持する
-    if(entry.hearts!==care[h.id].hearts||entry.lastAt!==now||entry.progressMs!==progress)changed=true;
+    care[h.id]={hearts:nextHearts,lastAt:now,progressMs:progress};
+    if(entry.hearts!==nextHearts||entry.lastAt!==now||entry.progressMs!==progress)changed=true;
   });
   if(changed){
     const {error}=await SB.from("profiles").update({furniture:F()}).eq("user_id",S.user.id);
