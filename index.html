@@ -316,8 +316,57 @@ async function load(){
   let {data:p}=await SB.from("profiles").select("*").maybeSingle();
   if(!p)({data:p}=await SB.from("profiles").insert({}).select().single());
   S.prof=p;S.prof.furniture=norm(p.furniture);
+  await applyHeartDecay();
 }
 function norm(f){f=f||{};delete f.r1;delete f.r2;f.bought=(f.bought||[]).filter(id=>ITEMS[id]);f.placed=(f.placed||[]).filter(o=>ITEMS[o.id]);f.codes=f.codes||[];f.bonus=f.bonus||0;f.care=f.care||{};return f;}
+
+// ハートは時間経過で減少。水分が少ないほど減るペースが速くなる。
+// 通常:24時間ごと / 水分少なめ(35%以下):12時間ごと / 水不足(20%以下またはneeds_water):6時間ごと
+// センサー値が36時間以上古い場合は、水不足とは判定せず通常ペースにする。
+const HEART_INTERVALS = {normal:24*60*60*1000, low:12*60*60*1000, dry:6*60*60*1000};
+function heartState(h){
+  const last=h.last, age=last&&last.created_at?Date.now()-new Date(last.created_at).getTime():Infinity;
+  if(!last||!Number.isFinite(age)||age<0||age>36*60*60*1000||last.moisture_pct==null)return "normal";
+  const moisture=Number(last.moisture_pct);
+  if(last.needs_water===true||last.needs_water===1||moisture<=20)return "dry";
+  if(moisture<=35)return "low";
+  return "normal";
+}
+async function applyHeartDecay(){
+  const now=Date.now(), care=F().care;
+  let changed=false;
+  S.hs.forEach(h=>{
+    const raw=care[h.id];
+    if(raw==null){
+      care[h.id]={hearts:3,lastAt:now,progressMs:0};
+      changed=true;
+      return;
+    }
+    if(typeof raw==="number"){
+      care[h.id]={hearts:Math.max(0,Math.min(5,raw)),lastAt:now,progressMs:0};
+      changed=true;
+      return;
+    }
+    const entry=raw&&typeof raw==="object"?raw:{};
+    const hearts=Math.max(0,Math.min(5,Number.isFinite(Number(entry.hearts))?Number(entry.hearts):3));
+    const lastAt=Number(entry.lastAt)||now;
+    const elapsed=Math.max(0,now-lastAt);
+    let progress=Math.max(0,Number(entry.progressMs)||0);
+    if(hearts>0&&elapsed>0){
+      progress+=elapsed;
+      const interval=HEART_INTERVALS[heartState(h)];
+      const lost=Math.floor(progress/interval);
+      if(lost>0){care[h.id].hearts=Math.max(0,hearts-lost);progress=care[h.id].hearts===0?0:progress-lost*interval;}
+    }
+    care[h.id]={hearts:Math.max(0,hearts-Math.floor((progress+0)/Number.MAX_SAFE_INTEGER)),lastAt:now,progressMs:progress};
+    // 上で減少後の値を維持する
+    if(entry.hearts!==care[h.id].hearts||entry.lastAt!==now||entry.progressMs!==progress)changed=true;
+  });
+  if(changed){
+    const {error}=await SB.from("profiles").update({furniture:F()}).eq("user_id",S.user.id);
+    if(error)toast("ハートの保存に失敗したよ: "+error.message);
+  }
+}
 const F = () => S.prof.furniture;
 const total = () => S.hs.reduce((a,h)=>a+h.pts,0);
 const earned = () => total()+F().bonus;
@@ -375,7 +424,7 @@ function gaugeHtml(h){
   return `<div class="gauge"><i style="width:${Math.round(r*100)}%"></i></div>
   <p class="sub">${b?`${b.n}になるまで、あと ${b.min-h.n} 回の水やり`:"おとなに成長したよ!"}</p>`;
 }
-function careHearts(h){var v=Number(F().care[h.id]);return Number.isFinite(v)?Math.max(0,Math.min(5,v)):3;}
+function careHearts(h){var v=F().care[h.id];if(v&&typeof v==="object")v=v.hearts;return Number.isFinite(Number(v))?Math.max(0,Math.min(5,Number(v))):3;}
 function heartIcon(on){return '<svg class="pixel-heart" viewBox="0 0 16 14"><path fill="'+(on?'#f21d27':'#d8c9a9')+'" stroke="#49301f" stroke-width="1" shape-rendering="crispEdges" d="M2 1h4v1h4V1h4v1h1v4h-1v2h-1v2h-2v2H8v1H7v-1H5v-2H3V8H2V6H1V2h1z"/><path fill="#fff" d="M3 2h3v1H4v2H3z"/></svg>';}
 function dropIcon(){return '<svg class="pixel-drop" viewBox="0 0 12 16"><path fill="#68bde7" stroke="#356b8b" stroke-width="1" shape-rendering="crispEdges" d="M5 0h2v2h2v2h1v3h1v4H9v2H3v-2H1V7h1V4h2V2h1z"/><path fill="#d9f6ff" d="M4 4h2v2H5v3H3V6h1z"/></svg>';}
 function foodIcon(type){var color=type==='meal'?'#d68b39':'#ef9ab2';return '<svg class="pixel-food" viewBox="0 0 16 16"><path fill="'+color+'" stroke="#59351d" stroke-width="1" shape-rendering="crispEdges" d="M2 5h12v2h1v5H1V7h1z"/><path fill="#fff0bd" d="M4 5h5v2H4z"/></svg>';}
@@ -383,7 +432,7 @@ function detailView(h){
  var pct=h.last&&h.last.moisture_pct!=null?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0, hearts=careHearts(h), thirsty=h.last&&h.last.needs_water;
  return '<div class="detail-screen"><button class="ghost" style="position:absolute;z-index:5;top:14px;left:14px" onclick="S.sel=null;render()">もどる</button><div class="detail-card"><h2>'+esc(h.name)+'</h2><div class="moisture-row" style="--moisture:'+pct+'%;height:36px;font-size:16px;padding:3px 8px">'+dropIcon()+'<span>水分 '+(h.last&&h.last.moisture_pct!=null?Math.round(pct)+'%':'--')+'</span></div><p class="sub">'+(thirsty?'土がかわいているよ。実際の植物に水をあげてね。':'センサーで土の水分を確認中')+'</p><div class="hearts" style="justify-content:center;margin:12px 0">'+Array.from({length:5},function(_,n){return heartIcon(n<hearts);}).join('')+'</div><p>おせわしてハートをふやそう！</p><div class="care-choice"><button class="'+(S.feedChoice==='meal'?'selected':'')+'" onclick="S.feedChoice=\'meal\';render()">'+foodIcon('meal')+'ごはん</button><button class="'+(S.feedChoice==='snack'?'selected':'')+'" onclick="S.feedChoice=\'snack\';render()">'+foodIcon('snack')+'おやつ</button></div><button class="give-btn" onclick="giveFood(\''+h.id+'\')">あげる</button><div class="sub" style="margin-top:10px">'+STAGES[stageOf(h)].n+' / 水やり回数 '+h.n+'回</div></div>'+img(h,'detail-avatar'+(thirsty?' thirsty':''))+'</div>';
 }
-function giveFood(id){var h=S.hs.find(function(x){return String(x.id)===String(id);});if(!h)return;var n=careHearts(h);if(n>=5)return toast('ハートはもういっぱいだよ！');F().care[id]=Math.min(5,n+1);saveF();toast(S.feedChoice==='meal'?'ごはんをあげたよ！':'おやつをあげたよ！');}
+function giveFood(id){var h=S.hs.find(function(x){return String(x.id)===String(id);});if(!h)return;var n=careHearts(h);if(n>=5)return toast('ハートはもういっぱいだよ！');var old=F().care[id],entry=old&&typeof old==="object"?old:{hearts:n,lastAt:Date.now(),progressMs:0};entry.hearts=Math.min(5,n+1);entry.lastAt=Date.now();F().care[id]=entry;saveF();toast(S.feedChoice==='meal'?'ごはんをあげたよ！':'おやつをあげたよ！');}
 function homeView(){
  if(S.sel)return detailView(S.sel);
  var placed=F().placed.map(function(o,i){var it=ITEMS[o.id],d=dim(o),rot=(o.r||0)%2;return '<div class="pf furniture-piece '+(rot?'turned':'')+'" '+(S.edit?'onpointerdown="dragStart(event,\'placed\','+i+')"':'onclick="S.menu='+i+';render()"')+' style="left:'+o.x*10+'%;top:'+o.y*12.5+'%;width:'+d[0]*10+'%;height:'+d[1]*12.5+'%" title="'+esc(it[1])+'">'+furnitureArt(o.id,o.r||0)+'</div>';}).join('');
