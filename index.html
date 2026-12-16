@@ -134,6 +134,11 @@ body{max-width:none;width:100%;padding:0 0 66px}
 .char-bubble:after{left:calc(50% - 9px);bottom:-10px;width:16px;height:16px;transform:rotate(45deg)}
 .char-bubble.below{top:calc(100% + 10px);transform:translate(-50%,0)}
 .char-bubble.below:after{top:-9px;bottom:auto;transform:rotate(225deg)}
+.char-bubble.above{top:auto;bottom:calc(100% + 10px);transform:translate(-50%,0)}
+.char-bubble.to-right{left:calc(100% + 10px);right:auto;top:50%;transform:translateY(-50%)}
+.char-bubble.to-right:after{left:-9px;top:calc(50% - 8px);bottom:auto;transform:rotate(135deg)}
+.char-bubble.to-left{left:auto;right:calc(100% + 10px);top:50%;transform:translateY(-50%)}
+.char-bubble.to-left:after{left:auto;right:-9px;top:calc(50% - 8px);bottom:auto;transform:rotate(-45deg)}
 .char-bubble .inspect{width:100%;margin-top:5px}
 @media(min-width:760px){
  .game-actions{left:auto;right:22px;bottom:22px;width:min(420px,38vw)}
@@ -386,8 +391,8 @@ function homeView(){
    var p=S.walk[h.id]||(S.walk[h.id]={x:[18,42,68,82][i]||50,y:[55,34,68,48][i]||50});
    var pct=h.last&&h.last.moisture_pct!=null?Math.max(0,Math.min(100,Number(h.last.moisture_pct))):0,hearts=careHearts(h);
    var active=String(S.activeBubble)===String(h.id);
-   var below=p.y<37;
-   var bubble=active?'<div class="char-bubble '+(below?'below':'')+'"><div class="bubble-name">'+esc(h.name)+'</div><div class="moisture-row" style="--moisture:'+pct+'%;height:25px">'+dropIcon()+'<span>'+(h.last&&h.last.moisture_pct!=null?Math.round(pct)+'%':'--')+'</span></div><div class="hearts">'+Array.from({length:5},function(_,n){return heartIcon(n<hearts);}).join('')+'</div><button class="inspect" aria-label="詳細を見る" onclick="openCharacterDetail(\''+h.id+'\')"></button></div>':'';
+   var bubbleSide=p.x<=22?'to-right':(p.x>=78?'to-left':(p.y<30?'below':'above'));
+   var bubble=active?'<div class="char-bubble '+bubbleSide+'"><div class="bubble-name">'+esc(h.name)+'</div><div class="moisture-row" style="--moisture:'+pct+'%;height:25px">'+dropIcon()+'<span>'+(h.last&&h.last.moisture_pct!=null?Math.round(pct)+'%':'--')+'</span></div><div class="hearts">'+Array.from({length:5},function(_,n){return heartIcon(n<hearts);}).join('')+'</div><button class="inspect" aria-label="詳細を見る" onclick="openCharacterDetail(\''+h.id+'\')"></button></div>':'';
    return '<div class="character-unit '+(active?'paused':'walking')+'" data-hid="'+esc(h.id)+'" style="left:'+p.x+'%;top:'+p.y+'%"><img class="game-character" src="'+characterSrc(h)+'" alt="'+esc(h.name)+'" onclick="showCharacterBubble(\''+h.id+'\')">'+bubble+'</div>';
  }).join('');
  var tray=S.edit?'<aside class="card tray furniture-drawer"><h3>家具メニュー</h3><div class="sub">家具を庭にドラッグして置いてね</div><div class="furniture-inventory">'+unplaced().map(function(id,j){return '<button class="inventory-item" onpointerdown="dragStart(event,\'tray\','+j+')">'+furnitureArt(id)+'<span>'+ITEMS[id][1]+'</span></button>';}).join('')+'</div></aside>':'';
